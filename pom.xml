@@ -26,7 +26,7 @@
     <maven.plugin.validation>BRIEF</maven.plugin.validation>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
-    <quarkus.platform.version>3.27.6.1</quarkus.platform.version>
+    <quarkus.platform.version>3.40.2.1</quarkus.platform.version>
     <skipITs>true</skipITs>
     <surefire-plugin.version>3.7.0</surefire-plugin.version>
     <testcontainers.version>2.0.5</testcontainers.version>
@@ -108,12 +108,12 @@
     <!-- test libraries -->
     <dependency>
       <groupId>io.quarkus</groupId>
-      <artifactId>quarkus-junit5</artifactId>
+      <artifactId>quarkus-junit</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
-      <artifactId>junit-jupiter</artifactId>
+      <artifactId>testcontainers-junit-jupiter</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -214,6 +214,7 @@
             <maven.home>${maven.home}</maven.home>
             <memcached.image>${memcached.image}</memcached.image>
           </systemPropertyVariables>
+          <argLine>@{argLine}</argLine>
         </configuration>
       </plugin>
       <plugin>
@@ -297,6 +298,7 @@
             <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
             <maven.home>${maven.home}</maven.home>
           </systemPropertyVariables>
+          <argLine>@{argLine}</argLine>
         </configuration>
       </plugin>
 
