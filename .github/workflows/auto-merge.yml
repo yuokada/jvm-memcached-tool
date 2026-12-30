@@ -1,28 +1,37 @@
 ---
-name: Dependabot auto-merge
+name: Dependency PR approval and auto-merge
 on: pull_request
 
-permissions: write-all
+permissions: {}
 
 jobs:
-  auto-merge:
+  dependabot:
     runs-on: ubuntu-latest
     if: github.actor == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@v3.1.0
-      - name: Enable Pull Request Automerge
-        run: gh pr merge --squash --auto "${{ github.event.pull_request.html_url }}"
+      - name: Approve the pull request
+        id: approve
         if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr review --approve "${{ github.event.pull_request.html_url }}"
+      - name: Enable pull request auto-merge
+        if: steps.approve.outcome == 'success'
+        run: gh pr merge --squash --auto "${{ github.event.pull_request.html_url }}"
+
+  renovate-approve:
+    runs-on: ubuntu-latest
+    if: github.actor == 'renovate[bot]'
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Approve the pull request
+        run: gh pr review --approve "${{ github.event.pull_request.html_url }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  # renovate-merge:
-  #   runs-on: ubuntu-latest
-  #   if: github.actor == 'renovate[bot]'
-  #   steps:
-  #     - name: Enable Pull Request Automerge
-  #       run: gh pr merge --squash --auto "${{ github.event.pull_request.html_url }}"
-  #       env:
-  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
