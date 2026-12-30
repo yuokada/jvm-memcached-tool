@@ -83,39 +83,19 @@ $ java -jar target/memcached-tool.jar stats --host localhost --port 11211
 
 ### 📦 Releasing jvm-memcached-tool to Maven Central
 
-This document describes how to release this library to [Maven Central](https://central.sonatype.com/) using `maven-release-plugin` and `central-publishing-maven-plugin`.
+The [Publish to Maven Central workflow](.github/workflows/central-publish.yml) publishes signed releases when a numeric release tag such as `0.5.0` is pushed. The tag must match the version in `pom.xml` at that commit.
 
----
+Configure the repository's GitHub Actions secrets `CENTRAL_USERNAME` and `CENTRAL_PASSWORD` with a [Sonatype Central Portal](https://central.sonatype.com/) user token for the project namespace. Configure `GPG_PRIVATE_KEY` and `GPG_PASSPHRASE` for artifact signing. The workflow generates `settings.xml` with the `central-portal` server ID. Your local `~/.m2/settings.xml` needs no publishing credentials for release preparation.
 
-#### ✅ Prerequisites
+From an up-to-date `master` checkout, choose the release version and prepare its commit and tag.
 
-- You must have a Sonatype Central Portal account.
-- Your project must be registered and approved via OSSRH (JIRA).
-- Your `~/.m2/settings.xml` must contain the following credentials:
-
-```xml
-<servers>
-  <server>
-    <id>central</id>
-    <username>your-token-username</username>
-    <password>your-token-password</password>
-  </server>
-</servers>
+```sh
+release_version=0.5.0
+./mvnw -B -DreleaseVersion="$release_version" release:prepare
+git push --atomic origin master "refs/tags/$release_version"
 ```
 
-```shell
-$ mvn -Prelease release:prepare
-$ mvn -Prelease release:perform
-```
-
-#### (If necessary) When the release commands are failed
-
-```shell
-mvn release:clean
-git reset --hard
-git clean -fd
-git tag -d <TAG: 0.2.1>
-```
+GitHub Actions handles `deploy` and waits for Maven Central to report the release as published. Running `release:perform` locally would submit the same version again. If a workflow fails after uploading its bundle, check the deployment status in Central Portal before retrying.
 
 ## References
 
